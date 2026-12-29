@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RINRIN AI</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{height:100dvh;display:flex;flex-direction:column;color:#fff;background:linear-gradient(rgba(45,15,90,.45),rgba(25,8,55,.65)),url('wallpaper.jpg') center/cover fixed #2a1450;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(70,35,130,.45);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.18)}
+.av{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#d8b4fe,#7c3aed);display:grid;place-items:center;font-weight:800;font-size:19px;flex:0 0 44px}
+header h1{font-size:19px;letter-spacing:.5px}
+.online{font-size:13px;color:#e9d5ff}
+.online i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c084fc;box-shadow:0 0 8px #c084fc;margin-right:5px}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer;flex:0 0 44px}
+main{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:flex-end;animation:up .3s ease}
+.row.me{flex-direction:row-reverse}
+.row .av{width:34px;height:34px;flex-basis:34px;font-size:14px}
+.row.me .av{display:none}
+.bubble{max-width:78%;padding:11px 14px 7px;border-radius:20px;line-height:1.5;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.ai .bubble{background:rgba(90,50,160,.42);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);border-bottom-left-radius:6px}
+.me .bubble{background:linear-gradient(180deg,#a855f7,#7c3aed);border-bottom-right-radius:6px}
+.bubble img{max-width:100%;border-radius:14px;display:block;margin-bottom:6px}
+.time{display:block;text-align:right;font-size:11px;opacity:.75;margin-top:4px}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e9d5ff;margin-right:4px;animation:p 1s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes p{50%{opacity:.25;transform:scale(.75)}}
+footer{padding:8px 10px 6px}
+#preview{display:none;align-items:center;gap:10px;background:rgba(50,25,95,.7);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:6px;margin-bottom:8px}
+#preview img{width:52px;height:52px;object-fit:cover;border-radius:12px}
+#preview button{margin-left:auto;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff}
+.bar{display:flex;gap:8px;align-items:center}
+.pill{flex:1;display:flex;align-items:center;min-height:58px;border-radius:30px;background:rgba(80,45,145,.45);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(18px);padding:4px 16px}
+textarea{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;resize:none;max-height:110px;padding:10px 0}
+textarea::placeholder{color:#e9d5ff}
+.send{background:radial-gradient(circle at 30% 30%,#c084fc,#7c3aed);border:0;box-shadow:0 0 18px rgba(168,85,247,.8)}
+.note{text-align:center;font-size:11px;opacity:.8;padding:7px}
+dialog{border:1px solid rgba(255,255,255,.3);border-radius:24px;background:rgba(45,22,90,.96);color:#fff;width:min(92vw,440px);padding:20px;margin:auto}
+dialog::backdrop{background:rgba(10,4,25,.65);backdrop-filter:blur(6px)}
+dialog input{width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;margin:12px 0;font-size:15px}
+dialog button{padding:11px 16px;border-radius:14px;border:0;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer}
+dialog .ghost{background:rgba(255,255,255,.14)}
+</style>
+</head>
+<body>
+<header>
+<button class="icon" onclick="location.reload()">‹</button>
+<div class="av">R</div>
+<div style="flex:1"><h1>RINRIN AI</h1><div class="online"><i></i>Online</div></div>
+<button class="icon" onclick="settings.showModal()">☰</button>
+</header>
+
+<main id="chat"></main>
+
+<footer>
+<div id="preview"><img id="pimg"><span>Foto siap dikirim</span><button onclick="clearPhoto()">✕</button></div>
+<div class="bar">
+<button class="icon" onclick="file.click()">🖼</button>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="pill"><textarea id="input" rows="1" placeholder="Tulis pesan..."></textarea><span style="font-size:20px">＋ 😊</span></div>
+<button class="icon send" onclick="send()">➤</button>
+</div>
+<div class="note">RINRIN AI dapat membuat kesalahan. Periksa kembali jawabannya.</div>
+</footer>
+
+<dialog id="settings">
+<h2>Pengaturan</h2>
+<p style="opacity:.85;font-size:13px;margin-top:6px">Tempel Gemini API Key kamu, tersimpan di HP ini saja.</p>
+<input id="key" type="password" placeholder="Gemini API Key">
+<div style="display:flex;gap:8px;justify-content:flex-end">
+<button class="ghost" onclick="if(confirm('Hapus riwayat chat?')){localStorage.removeItem('rinrin_chat');location.reload()}">Hapus chat</button>
+<button onclick="saveKey()">Simpan</button>
+</div>
+</dialog>
+
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('input'),file=document.getElementById('file');
+let photo=null,history=JSON.parse(localStorage.getItem('rinrin_chat')||'[]');
+document.getElementById('key').value=localStorage.getItem('rinrin_key')||'';
+function saveKey(){localStorage.setItem('rinrin_key',document.getElementById('key').value.trim());settings.close();add('ai','API Key tersimpan. Gas, tanya apa aja wok.')}
+function jam(){return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+function bubble(who,text,img){
+ const r=document.createElement('div');r.className='row '+who;
+ r.innerHTML='<div class="av">R</div><div class="bubble"></div>';
+ const b=r.querySelector('.bubble');
+ if(img){const i=document.createElement('img');i.src=img;b.appendChild(i)}
+ b.appendChild(document.createTextNode(text));
+ const t=document.createElement('span');t.className='time';t.textContent=jam()+(who=='me'?' ✓✓':'');b.appendChild(t);
+ chat.appendChild(r);chat.scrollTop=chat.scrollHeight;return b;
+}
+function add(who,text,img){bubble(who,text,img);history.push({who,text});localStorage.setItem('rinrin_chat',JSON.stringify(history.slice(-60)))}
+if(history.length)history.forEach(m=>bubble(m.who,m.text));
+else add('ai','Halo, aku RINRIN AI. Senang bisa menemanimu di sini. Mau ngobrol apa hari ini? Cerita, tanya, atau minta bantuan apa pun, santai aja.');
+file.onchange=()=>{const f=file.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{photo=rd.result;pimg.src=photo;preview.style.display='flex'};rd.readAsDataURL(f)};
+function clearPhoto(){photo=null;file.value='';preview.style.display='none'}
+input.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+async function send(){
+ const text=input.value.trim();if(!text&&!photo)return;
+ const key=localStorage.getItem('rinrin_key');
+ add('me',text,photo);const img=photo;input.value='';clearPhoto();
+ if(!key){add('ai','Isi Gemini API Key dulu di Pengaturan ya wok, pencet tombol ☰ di kanan atas.');settings.showModal();return}
+ const wait=bubble('ai','');wait.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+ try{
+  const parts=[{text:text||'Jelaskan gambar ini'}];
+  if(img)parts.push({inline_data:{mime_type:img.split(';')[0].split(':')[1],data:img.split(',')[1]}});
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
+  const data=await res.json();
+  const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||('Error: '+(data.error?.message||'API key salah / limit'));
+  wait.parentElement.remove();add('ai',answer);
+ }catch(e){wait.parentElement.remove();add('ai','Gagal nyambung wok, cek internet sama API key lu.')}
+}
+</script>
+</body>
+</html>
